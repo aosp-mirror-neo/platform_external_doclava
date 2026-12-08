@@ -1959,18 +1959,25 @@ public class Doclava implements Doclet {
       data.setValue("reference", "1");
       if (sCachedDocsPackagesHdf == null) {
         Data holder = jSilver.createData();
-        String apiLevels = "0";
+        String apiLevels = (!METALAVA_API_SINCE && sinceTagger.hasVersions()) ? "1" : "0";
         for (int i = 0; i < packages.length; i++) {
           PackageInfo pkg = packages[i];
-          if (METALAVA_API_SINCE) {
-            apiLevels = (pkg.getSince() != null) ? "1" : "0";
-          } else {
-            apiLevels = sinceTagger.hasVersions() ? "1" : "0";
+          String since = pkg.getSince();
+          if (METALAVA_API_SINCE && since != null) {
+            apiLevels = "1";
           }
           holder.setValue("docs.packages." + i + ".name", pkg.name());
           holder.setValue("docs.packages." + i + ".link", pkg.htmlPage());
-          holder.setValue("docs.packages." + i + ".since", pkg.getSince());
+          holder.setValue("docs.packages." + i + ".since", since);
           TagInfo.makeHDF(holder, "docs.packages." + i + ".shortDescr", pkg.firstSentenceTags());
+        }
+        if (METALAVA_API_SINCE && "0".equals(apiLevels)) {
+          for (ClassInfo cl : Converter.rootClasses()) {
+            if (!cl.isHiddenOrRemoved() && cl.getSince() != null) {
+              apiLevels = "1";
+              break;
+            }
+          }
         }
         Data packagesNode = holder.createChild("docs.packages");
         ClassInfo.prewarmDataSubtree(packagesNode);
