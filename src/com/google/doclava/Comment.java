@@ -337,7 +337,7 @@ public class Comment {
     } else if (name.equals("@apiSince")) {
       setApiSince(text);
     } else if (name.equals("@sdkExtSince")) {
-      if (getSdkExtSince() != null) {
+      if (mSdkExtSince != null) {
         Errors.error(Errors.MULTIPLE_SDK_EXT_INFO, pos, "API symbol has multiple @sdkExtSince javadoc comments");
       }
       setSdkExtSince(text);
@@ -555,6 +555,7 @@ public class Comment {
   }
 
   public String getDeprecatedSince() {
+    init();
     return mDeprecatedSince;
   }
 
@@ -566,6 +567,7 @@ public class Comment {
   }
 
   public String getApiSince() {
+    init();
     //return the value of @apiSince, an API level in Android
     return mApiSince;
   }
@@ -578,6 +580,7 @@ public class Comment {
   }
 
   public String getSdkExtSince() {
+    init();
     return mSdkExtSince;
   }
 
